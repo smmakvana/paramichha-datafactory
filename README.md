@@ -2,22 +2,7 @@
 
 [![Java 21+](https://img.shields.io/badge/Java-21%2B-blue)](https://openjdk.org/) [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-green)](LICENSE)
 
-DataFactory generates valid and invalid test data from Jakarta validation annotations. Each annotated field is tested at its boundaries, and each constraint gets a value that breaks it.
-
-## The Paramichha libraries
-
-| Library | What it does | Maven coordinates |
-|---|---|---|
-| [paramichha-dev](https://github.com/smmakvana/paramichha-dev) | Parent POM: Java 21, shared versions, release setup | `com.paramichha:paramichha-dev` |
-| [paramichha-utils](https://github.com/smmakvana/paramichha-utils) | Dependency-free helpers: seeds, naming, token templates, guards | `com.paramichha:paramichha-utils` |
-| [datafactory-catalog](https://github.com/smmakvana/datafactory-catalog) | Test fixtures: 141 annotated classes in four styles, for testing DataFactory and TestKit | `com.paramichha:datafactory-catalog` (test scope) |
-| [DataFactory](https://github.com/smmakvana/paramichha-datafactory) | Generates valid and invalid test data from Jakarta validation annotations | `com.paramichha:datafactory` (test scope) |
-| [TestKit](https://github.com/smmakvana/paramichha-testkit) | Generates JUnit 5 tests for a class, using DataFactory for the data | `com.paramichha:testkit` |
-| [TestBuddy](https://github.com/smmakvana/paramichha-testbuddy) | IntelliJ IDEA plugin that runs TestKit from the IDE (Free and Pro) | JetBrains Marketplace |
-
-Dependencies flow downward: TestKit uses DataFactory, DataFactory and TestKit use utils, and the catalog is used only for testing.
-
----
+DataFactory generates valid and invalid test data from Jakarta validation annotations. It supplies valid objects, boundary values and invalid cases for supported constraints.
 
 ## Install
 
@@ -31,8 +16,6 @@ Dependencies flow downward: TestKit uses DataFactory, DataFactory and TestKit us
 ```
 
 Requires Java 21 or later and Jakarta Validation 3.x. Lombok-annotated classes are supported; Lombok itself is not required.
-
----
 
 ## The idea
 
@@ -62,8 +45,6 @@ List<UserRequest> bad = DataFactory.of(UserRequest.class).invalidList().getAll()
 //   ... one object per constraint per field
 ```
 
----
-
 ## Features
 
 - **Reads Jakarta Validation annotations** — `@NotNull`, `@NotBlank`, `@NotEmpty`, `@Size`, `@Min`/`@Max`,
@@ -74,7 +55,7 @@ List<UserRequest> bad = DataFactory.of(UserRequest.class).invalidList().getAll()
 - **Boundary values** — min, max, midpoint and a realistic value per field; collections at their `@Size` bounds.
 - **Per-field generation** — `fields()` produces values for each field without building the object, so one
   unsupported field doesn't block the rest.
-- **Never throws for object generation** — results carry `SUCCESS` / `PARTIAL` / `FAILED` and an `ErrorType`
+- **Generation results** can report `SUCCESS` / `PARTIAL` / `FAILED` and an `ErrorType`
   (`INVALID_CONFIGURATION`, `UNSUPPORTED_CLASS_TYPE`, `NOT_INSTANTIABLE`, `UNKNOWN_FIELD`, …).
 - **Detects impossible constraints** — `@Min(5) @Max(3)`, `@Size(min = 5, max = 3)`, `@Positive @Negative`,
   `@Null` with `@NotNull`, `@AssertTrue` with `@AssertFalse` are reported, not generated.
@@ -83,8 +64,6 @@ List<UserRequest> bad = DataFactory.of(UserRequest.class).invalidList().getAll()
   change the others.
 - **Records, Lombok, all-args constructors and JavaBeans** — nested `@Valid` objects, `List`/`Set`/`Queue`/`Map`,
   arrays, `Optional`, enums and inherited fields.
-
----
 
 ## Three levels of API
 
@@ -216,8 +195,6 @@ DataFactory.supportedAnnotations();  // "NotNull", "Size", "Email", …
 DataFactory.canHandle(MyType.class);
 ```
 
----
-
 ## Use in tests
 
 ### Validation test
@@ -286,8 +263,6 @@ void handles_concurrent_registrations() {
 }
 ```
 
----
-
 ## Supported classes
 
 DataFactory can instantiate classes built with:
@@ -300,15 +275,11 @@ DataFactory can instantiate classes built with:
 Nested domain objects annotated with `@Valid` are built recursively.
 `Optional<T>` and `List<T>` fields are populated automatically.
 
----
-
 ## What DataFactory uses
 
 DataFactory uses only the constraints you declare. It doesn't add `@NotNull`, `@Positive` or anything else
 to a field. A field with no annotations gets a plain value of its type, and DataFactory prints a warning
 that the constraint is missing, so you can decide whether it should have one.
-
----
 
 ## Limitations
 
@@ -333,8 +304,6 @@ that the constraint is missing, so you can decide whether it should have one.
   implemented; `canHandle()` accepts any collection without checking its element type.
 - **Interfaces and abstract classes** can't be instantiated — supply a concrete value with `with(...)`.
 
----
-
 ## Architecture
 
 ```
@@ -347,8 +316,6 @@ com.paramichha.datafactory.instantiation   ← internals
 ```
 
 Only the root package is part of the public contract.
-
----
 
 ## Contributing
 
