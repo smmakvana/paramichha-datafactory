@@ -332,7 +332,8 @@ class StringShaperTest {
         void semanticByName_name() {
             var f = fieldOf("name", String.class);
             assertThat(StringDataCreator.getString(f, semantic(), DataMachines.random()))
-                    .matches("([A-Z][a-z]+\\. )?[A-Z][a-z]+( [A-Z][\\w.]*)+");
+                    // A capital first, then letters, ' or - (O'Reilly, Smith-Jones), with an optional title (Dr.).
+                    .matches("(\\p{Lu}\\p{Ll}+\\. )?\\p{Lu}[\\p{L}'-]*( \\p{Lu}[\\p{L}'.-]*)+");
         }
 
         @Test
